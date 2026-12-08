@@ -1,5 +1,5 @@
 // L'affichage de la carte : ce fichier construit le HTML des plats.
-
+import { formaterPrix } from "../metier/carte.js";
 // Les éléments de la page (voir index.html). (Fournis.)
 export const liste = document.querySelector("#liste-plats");
 export const zoneEtat = document.querySelector("#etat-carte");
@@ -9,7 +9,50 @@ export const selectTri = document.querySelector("#tri");
 
 // ---------------------------------------------------------------------------
 // US-04 : afficherPlats(plats, stocks = new Map())
-//   Vide la liste, puis ajoute un <li> par plat, sur ce modèle :
+     export function afficherPlats(plats, stocks = new Map()) {
+  liste.innerHTML = "";
+
+  if (!plats || plats.length === 0) {
+    const itemVide = document.createElement("li");
+    itemVide.className = "plat plat--vide";
+    itemVide.textContent = "Aucun plat trouvé";
+    liste.append(itemVide);
+    return;
+  }
+
+  for (const plat of plats) {
+    const { id, nom, categorie, prix } = plat;
+
+    const li = document.createElement("li");
+    li.className = "plat";
+
+    const h3 = document.createElement("h3");
+    h3.className = "plat__nom";
+    h3.textContent = nom;
+
+    const spanCategorie = document.createElement("span");
+    spanCategorie.className = "plat__categorie";
+    spanCategorie.textContent = categorie;
+
+    const spanPrix = document.createElement("span");
+    spanPrix.className = "plat__prix";
+    spanPrix.textContent = formaterPrix(prix);
+
+    const spanStock = document.createElement("span");
+    spanStock.className = "plat__stock";
+    if (stocks.has(id)) {
+      spanStock.textContent = `${stocks.get(id)} disponibles`;
+    }
+
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.dataset.id = id;
+    bouton.textContent = "Ajouter";
+
+    li.append(h3, spanCategorie, spanPrix, spanStock, bouton);
+    liste.append(li);
+  }
+}
 //
 //     <li class="plat">
 //       <h3 class="plat__nom">Garba</h3>

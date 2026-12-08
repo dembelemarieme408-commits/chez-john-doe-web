@@ -27,6 +27,18 @@ obtenirJSON(`${API}/plats`)
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
+// Le point d'entrée de l'application : il relie les données (api, metier) et l'affichage (ui).
+import "./style.css";
+import { afficherPlats } from "./ui/carte.js";
+
+let plats = [];
+
+async function chargerCarte() {
+  plats = await obtenirJSON(`${API}/plats`);
+  afficherPlats(plats);
+}
+
+chargerCarte();
 // ---------------------------------------------------------------------------
 // async function chargerCarte() {
 //   afficher « Chargement… »
