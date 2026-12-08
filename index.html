@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chez John Doe — commande en ligne</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="entete">
+      <h1>🍲 Chez John Doe</h1>
+      <p class="entete__panier">Panier : <strong id="compteur-panier">0</strong> article(s)</p>
+    </header>
+
+    <main class="page">
+      <!-- ============ La carte ============ -->
+      <section class="carte" aria-labelledby="titre-carte">
+        <h2 id="titre-carte">La carte</h2>
+
+        <div class="outils">
+          <!-- US-09 et US-10 -->
+          <input id="recherche" type="search" placeholder="Rechercher un plat…" autocomplete="off" />
+
+          <!-- US-06 : les options sont ajoutées par JavaScript -->
+          <select id="filtre-categorie" aria-label="Catégorie">
+            <option value="toutes">Toutes les catégories</option>
+          </select>
+
+          <!-- US-07 -->
+          <select id="tri" aria-label="Trier">
+            <option value="">Ordre de la carte</option>
+            <option value="prix-croissant">Prix croissant</option>
+            <option value="prix-decroissant">Prix décroissant</option>
+            <option value="nom">Nom (A → Z)</option>
+          </select>
+        </div>
+
+        <!-- US-05 : « Chargement… », messages d'erreur, bouton Réessayer -->
+        <div id="etat-carte" class="etat"></div>
+
+        <!-- US-04 : un <li class="plat"> par plat -->
+        <ul id="liste-plats" class="liste-plats"></ul>
+      </section>
+
+      <!-- ============ Le panier et la commande ============ -->
+      <aside class="panier" aria-labelledby="titre-panier">
+        <h2 id="titre-panier">Votre panier</h2>
+
+        <!-- US-12 : une <li class="ligne"> par plat du panier -->
+        <ul id="lignes-panier" class="lignes-panier"></ul>
+        <p class="panier__total">Total : <strong id="total-panier">0 FCFA</strong></p>
+
+        <!-- US-14 et US-15 -->
+        <form id="form-commande" class="form-commande">
+          <label for="client">Votre nom</label>
+          <input id="client" name="client" type="text" />
+          <button id="bouton-commander" type="submit">Commander</button>
+        </form>
+        <div id="message-commande" class="message"></div>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

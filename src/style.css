@@ -1,0 +1,223 @@
+/* Feuille de style fournie : rien à modifier pour les user stories. */
+
+:root {
+  --marine: #12355b;
+  --orange: #e8772e;
+  --vert: #2f8f5b;
+  --rouge: #c0392b;
+  --gris: #5f6b7a;
+  --fond: #f6f8fb;
+  --bord: #e3e8ee;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: #1f2933;
+  background: var(--fond);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: var(--marine);
+  color: white;
+}
+.entete h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.entete__panier {
+  margin: 0;
+}
+.entete__panier strong {
+  display: inline-block;
+  min-width: 1.8rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--orange);
+  text-align: center;
+}
+
+/* ---------- Mise en page ---------- */
+.page {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 2rem;
+}
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+}
+h2 {
+  margin-top: 0;
+  color: var(--marine);
+}
+
+/* ---------- Outils : recherche, filtre, tri ---------- */
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.outils input,
+.outils select,
+.form-commande input {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  font: inherit;
+  background: white;
+}
+.outils input {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ---------- États et messages ---------- */
+.etat:empty,
+.message:empty {
+  display: none;
+}
+.etat,
+.message {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 6px;
+  background: white;
+  border-left: 4px solid var(--marine);
+}
+.etat--erreur,
+.message--erreur {
+  border-left-color: var(--rouge);
+  color: var(--rouge);
+}
+.message--succes {
+  border-left-color: var(--vert);
+  color: var(--vert);
+}
+.message ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* ---------- Boutons ---------- */
+button {
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--orange);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(1.08);
+}
+button:disabled {
+  background: #b8c0ca;
+  cursor: not-allowed;
+}
+.bouton-secondaire {
+  padding: 0.2rem 0.6rem;
+  background: var(--bord);
+  color: var(--marine);
+}
+
+/* ---------- La carte ---------- */
+.liste-plats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.plat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: white;
+}
+.plat__nom {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.plat__categorie {
+  color: var(--gris);
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+.plat__prix {
+  font-weight: 700;
+  color: var(--marine);
+}
+.plat__stock {
+  font-size: 0.85rem;
+  color: var(--vert);
+}
+.plat--epuise {
+  opacity: 0.6;
+}
+.plat--epuise .plat__stock {
+  color: var(--rouge);
+}
+.plat button {
+  margin-top: auto;
+}
+
+/* ---------- Le panier ---------- */
+.panier {
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: white;
+}
+.lignes-panier {
+  padding: 0;
+  list-style: none;
+}
+.lignes-panier:empty::before {
+  content: "Votre panier est vide.";
+  color: var(--gris);
+}
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--bord);
+}
+.ligne__nom {
+  flex: 1;
+}
+.ligne__quantite {
+  min-width: 1.5rem;
+  text-align: center;
+}
+.panier__total {
+  font-size: 1.1rem;
+}
+.form-commande {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
