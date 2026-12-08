@@ -29,13 +29,31 @@ obtenirJSON(`${API}/plats`)
 // US-04 et US-05 : charger la carte
 // Le point d'entrée de l'application : il relie les données (api, metier) et l'affichage (ui).
 import "./style.css";
-import { afficherPlats } from "./ui/carte.js";
+import {
+  afficherChargement,
+  afficherErreur,
+  afficherPlats,
+  effacerEtat,
+  zoneEtat,
+} from "./ui/carte.js";
 
 let plats = [];
 
 async function chargerCarte() {
-  plats = await obtenirJSON(`${API}/plats`);
-  afficherPlats(plats);
+  afficherChargement();
+
+  try {
+    plats = await obtenirJSON(`${API}/plats`);
+    afficherPlats(plats);
+  } catch (erreur) {
+    const message =
+      erreur?.message ?? "Impossible de charger la carte pour le moment.";
+    afficherErreur(message, chargerCarte);
+  } finally {
+    if (zoneEtat.textContent.startsWith("Chargement")) {
+      effacerEtat();
+    }
+  }
 }
 
 chargerCarte();

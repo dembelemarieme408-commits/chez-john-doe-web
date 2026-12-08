@@ -75,14 +75,35 @@ export const selectTri = document.querySelector("#tri");
 
 // ---------------------------------------------------------------------------
 // US-05 : afficherChargement() / afficherErreur(message, reessayer) / effacerEtat()
-//   - afficherChargement : écrit « Chargement… » dans zoneEtat.
-//   - afficherErreur : écrit le message dans zoneEtat (ajoutez la classe "etat--erreur")
-//     et un bouton « Réessayer » qui appelle la fonction reessayer au clic.
-//   - effacerEtat : vide zoneEtat et retire la classe "etat--erreur".
-//
-// export function afficherChargement() { … }
-// export function afficherErreur(message, reessayer) { … }
-// export function effacerEtat() { … }
+
+export function afficherChargement() {
+  effacerEtat();
+  zoneEtat.textContent = "Chargement…";
+}
+
+export function afficherErreur(message, reessayer) {
+  effacerEtat();
+  zoneEtat.classList.add("etat--erreur");
+
+  const texte = document.createElement("p");
+  texte.textContent = message;
+
+  const boutonReessayer = document.createElement("button");
+  boutonReessayer.type = "button";
+  boutonReessayer.textContent = "Réessayer";
+  boutonReessayer.addEventListener("click", () => {
+    if (typeof reessayer === "function") {
+      reessayer();
+    }
+  });
+
+  zoneEtat.append(texte, boutonReessayer);
+}
+
+export function effacerEtat() {
+  zoneEtat.textContent = "";
+  zoneEtat.classList.remove("etat--erreur");
+}
 
 // ---------------------------------------------------------------------------
 // US-06 : remplirCategories(categories)
