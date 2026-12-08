@@ -8,17 +8,20 @@ export function formaterPrix(prix) {
 }
 
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // US-06 : listerCategories(plats)
-//   Renvoie le tableau des catégories, sans doublon : ["plat", "entree", "boisson", "dessert"].
-//   Utilisez un Set.
-//
-// export function listerCategories(plats) { … }
+export function listerCategories(plats) {
+  return [...new Set(plats.map((plat) => plat.categorie).filter(Boolean))];
+}
 
 // US-06 : filtrerParCategorie(plats, categorie)
-//   Renvoie tous les plats si categorie vaut "toutes", sinon seulement ceux de cette catégorie.
-//   Utilisez filter.
-//
-// export function filtrerParCategorie(plats, categorie) { … }
+export function filtrerParCategorie(plats, categorie) {
+  if (!categorie || categorie === "toutes") {
+    return plats;
+  }
+  return plats.filter((plat) => plat.categorie === categorie);
+}
+// ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
 // US-07 : trierPlats(plats, critere)
