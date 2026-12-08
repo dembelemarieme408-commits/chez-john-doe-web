@@ -5,6 +5,12 @@
 import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
+// Vérification US-03
+import { API, obtenirJSON } from "./api/client.js";
+
+obtenirJSON(`${API}/plats`)
+  .then((plats) => console.log("Carte :", plats))
+  .catch((erreur) => console.error("Erreur :", erreur));
 // import { API, obtenirJSON, envoyerJSON, ErreurHttp } from "./api/client.js";
 // import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 // import { creerPanier } from "./metier/panier.js";
