@@ -19,6 +19,7 @@ import {
   remplirCategories,
   selectCategorie,
   selectTri,
+  champRecherche,
   zoneEtat,
 } from "./ui/carte.js";
 // import * as uiCarte from "./ui/carte.js";
@@ -74,7 +75,7 @@ selectTri.addEventListener("change", rafraichirCarte);
 // ---------------------------------------------------------------------------
 async function chargerStocks() {
   const resultats = await Promise.allSettled(
-    plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`))
+    plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)),
   );
 
   for (const [index, resultat] of resultats.entries()) {
@@ -93,7 +94,27 @@ async function chargerStocks() {
 // US-09 et US-10 : la recherche
 // ---------------------------------------------------------------------------
 // let controleur = null;
-// uiCarte.champRecherche.addEventListener("input", async () => { … });
+champRecherche.addEventListener("input", async () => {
+  const texte = champRecherche.value.trim();
+
+  if (texte.length < 2) {
+    rafraichirCarte();
+    return;
+  }
+
+  try {
+    const { resultats } = await obtenirJSON(
+      `${API}/recherche?q=${encodeURIComponent(texte)}`,
+    );
+
+    const ids = new Set(resultats.map((p) => p.id));
+    const platsTrouves = plats.filter((p) => ids.has(p.id));
+
+    afficherPlats(platsTrouves, stocks);
+  } catch (erreur) {
+    afficherErreur(erreur.message);
+  }
+});
 
 // ---------------------------------------------------------------------------
 // US-11 : le bouton « Ajouter » de chaque plat
