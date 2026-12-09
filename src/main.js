@@ -93,18 +93,24 @@ async function chargerStocks() {
 // ---------------------------------------------------------------------------
 // US-09 et US-10 : la recherche
 // ---------------------------------------------------------------------------
-// let controleur = null;
+let controleur = null;
 champRecherche.addEventListener("input", async () => {
   const texte = champRecherche.value.trim();
+  if (controleur) {
+    controleur.abort();
+  }
 
   if (texte.length < 2) {
     rafraichirCarte();
     return;
   }
 
+  controleur = new AbortController();
+
   try {
     const { resultats } = await obtenirJSON(
       `${API}/recherche?q=${encodeURIComponent(texte)}`,
+      { signal: controleur.signal },
     );
 
     const ids = new Set(resultats.map((p) => p.id));
@@ -112,7 +118,9 @@ champRecherche.addEventListener("input", async () => {
 
     afficherPlats(platsTrouves, stocks);
   } catch (erreur) {
-    afficherErreur(erreur.message);
+    if (erreur.name !== "AbortError") {
+      afficherErreur(erreur.message);
+    }
   }
 });
 
