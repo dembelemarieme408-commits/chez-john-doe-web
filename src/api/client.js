@@ -3,7 +3,7 @@
 
 // L'adresse de l'API. Grâce au proxy de Vite (US-03), "/api" suffit.
 // US-16 : remplacer par import.meta.env.VITE_API_URL ?? "/api"
-export const API = "/api";
+export const API = import.meta.env.VITE_API_URL ?? "/api";
 
 // Une erreur HTTP (404, 400, 500…) : on garde le statut et les détails envoyés par le serveur.
 // (Fournie : c'est celle du sous-module 2.)

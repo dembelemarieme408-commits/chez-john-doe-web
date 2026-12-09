@@ -60,3 +60,44 @@ une requête annulée apparaît avec ⛔.
 | `GET /api/lent?ms=6000` | Répond après 6 s (bonus B-2) |
 
 Les prix sont en **francs CFA**.
+
+## Lancer le projet
+
+Après avoir installé les dépendances avec `npm install`, lancez le serveur de développement :
+
+```bash
+npm run dev
+```
+
+Ouvrez ensuite l'adresse locale affichée dans le terminal pour accéder à l'application.
+
+## Construire la version de production (US-16)
+
+Pour générer la version de production du projet, exécutez :
+
+```bash
+npm run build
+```
+
+Cette commande crée le dossier `dist/`, qui contient les fichiers optimisés de l'application.
+
+## Prévisualiser la version de production
+
+Pour vérifier le résultat de la compilation, exécutez :
+
+```bash
+npm run preview
+```
+
+Ouvrez l'adresse locale affichée dans le terminal pour consulter la version de production.
+
+## Répartition des User Stories
+
+Le travail a été réparti entre les trois membres du groupe de la manière suivante :
+
+| User Stories  | Responsable              |
+|---------------|--------------------------|
+| US-01 à US-05 | Dembélé Marième          |
+| US-06 à US-12 | Khalil Rim               |
+| US-13 à US-17 | Cissé Zakaria Souleymane |
+
