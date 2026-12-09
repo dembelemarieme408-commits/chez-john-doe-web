@@ -42,10 +42,14 @@ export class ErreurHttp extends Error {
 
 // ---------------------------------------------------------------------------
 // US-14 : envoyerJSON(url, donnees, options)
-//   - envoie donnees en POST, au format JSON :
-//       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(donnees)
+//   - envoie donnees en POST, au format JSON ;
 //   - réutilise obtenirJSON pour la gestion des erreurs.
-//
-// export async function envoyerJSON(url, donnees, options = {}) {
-//   …
-// }
+// ---------------------------------------------------------------------------
+export function envoyerJSON(url, donnees, options = {}) {
+  return obtenirJSON(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(donnees),
+    ...options,
+  });
+}

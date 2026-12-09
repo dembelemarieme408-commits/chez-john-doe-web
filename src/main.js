@@ -6,7 +6,7 @@ import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
 import { API, obtenirJSON } from "./api/client.js";
-// import { envoyerJSON, ErreurHttp } from "./api/client.js";
+import { envoyerJSON } from "./api/client.js";
 import { listerCategories, filtrerParCategorie } from "./metier/carte.js";
 import { trierPlats } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
@@ -186,4 +186,26 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
 // Démarrage
 // ---------------------------------------------------------------------------
 // chargerCarte();
+uiPanier.formulaire.addEventListener("submit", async (evenement) => {
+  evenement.preventDefault();
+
+  const client = new FormData(uiPanier.formulaire).get("client")?.trim();
+  const lignes = panier
+    .lignes()
+    .map(({ id, quantite }) => ({ platId: id, quantite }));
+
+  const bouton = uiPanier.formulaire.querySelector("button[type=submit]");
+  bouton.disabled = true;
+
+  try {
+    const commande = await envoyerJSON(`${API}/commandes`, { client, lignes });
+    console.log(`Commande n° ${commande.id} enregistrée`); // à remplacer par un vrai message à l'écran
+    panier.vider();
+    rafraichirPanier(); // met à jour l'affichage ET le localStorage
+  } catch (erreur) {
+    console.error(erreur); // l'affichage propre se fait en US-15
+  } finally {
+    bouton.disabled = false;
+  }
+});
 rafraichirPanier();

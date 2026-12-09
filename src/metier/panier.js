@@ -63,6 +63,10 @@ export function creerPanier(lignesInitiales = []) {
       contenu.delete(id);
     },
 
+        vider() {
+      contenu.clear();
+    },
+
     total() {
       return [...contenu.values()].reduce(
         (somme, ligne) => somme + ligne.prix * ligne.quantite,
