@@ -101,3 +101,7 @@ Le travail a été réparti entre les trois membres du groupe de la manière sui
 | US-06 à US-12 | Khalil Rim               |
 | US-13 à US-17 | Cissé Zakaria Souleymane |
 
+### Compatibilité avec les anciens navigateurs
+
+Un transpileur est un outil qui transforme du code JavaScript récent en une version plus ancienne, comprise par davantage de navigateurs. Le plugin `@vitejs/plugin-legacy` permet à Vite de générer des fichiers JavaScript compatibles avec les anciens navigateurs, en complément des fichiers modernes.
+
