@@ -24,7 +24,7 @@ import {
   zoneEtat,
 } from "./ui/carte.js";
 // import * as uiCarte from "./ui/carte.js";
-// import * as uiPanier from "./ui/panier.js";
+import * as uiPanier from "./ui/panier.js";
 
 // ---------------------------------------------------------------------------
 // L'état de l'application
@@ -140,7 +140,7 @@ liste.addEventListener("click", (evenement) => {
 
   if (plat) {
     panier.ajouter(plat);
-    console.log(panier.lignes());
+    rafraichirPanier();
   }
 });
 
@@ -148,8 +148,30 @@ liste.addEventListener("click", (evenement) => {
 // US-12 : les boutons + / − / ✕ du panier (délégation, avec data-action)
 // US-13 : sauvegarder après chaque changement
 // ---------------------------------------------------------------------------
-// function rafraichirPanier() { … }
-// uiPanier.listeLignes.addEventListener("click", (evenement) => { … });
+function rafraichirPanier() {
+  uiPanier.afficherPanier(
+    panier.lignes(),
+    panier.total(),
+    panier.nombreArticles(),
+  );
+}
+uiPanier.listeLignes.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-action]");
+
+  if (!bouton) return;
+
+  const { id, action } = bouton.dataset;
+
+  if (action === "plus") {
+    panier.changerQuantite(id, 1);
+  } else if (action === "moins") {
+    panier.changerQuantite(id, -1);
+  } else if (action === "supprimer") {
+    panier.retirer(id);
+  }
+
+  rafraichirPanier();
+});
 
 // ---------------------------------------------------------------------------
 // US-14 et US-15 : envoyer la commande
@@ -163,4 +185,4 @@ liste.addEventListener("click", (evenement) => {
 // Démarrage
 // ---------------------------------------------------------------------------
 // chargerCarte();
-// rafraichirPanier();
+rafraichirPanier();

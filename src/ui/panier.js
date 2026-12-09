@@ -1,4 +1,5 @@
 // L'affichage du panier et de la commande.
+import { formaterPrix } from "../metier/carte.js";
 
 // Les éléments de la page (voir index.html). (Fournis.)
 export const listeLignes = document.querySelector("#lignes-panier");
@@ -22,7 +23,33 @@ export const zoneMessage = document.querySelector("#message-commande");
 //
 //   - Écrit le total dans zoneTotal (formaterPrix) et nombreArticles dans compteur.
 //
-// export function afficherPanier(lignes, total, nombreArticles) { … }
+export function afficherPanier(lignes, total, nombreArticles) {
+    listeLignes.innerHTML = "";
+
+    if (lignes.length === 0) {
+        listeLignes.innerHTML = "<li>Votre panier est vide.</li>";
+    }
+
+    for (const ligne of lignes) {
+        const { id, nom, quantite } = ligne;
+
+        const li = document.createElement("li");
+        li.className = "ligne";
+
+        li.innerHTML = `
+            <span class="ligne__nom">${nom}</span>
+            <button type="button" class="bouton-secondaire" data-action="moins" data-id="${id}">−</button>
+            <span class="ligne__quantite">${quantite}</span>
+            <button type="button" class="bouton-secondaire" data-action="plus" data-id="${id}">+</button>
+            <button type="button" class="bouton-secondaire" data-action="supprimer" data-id="${id}">×</button>
+        `;
+
+        listeLignes.append(li);
+    }
+
+    zoneTotal.textContent = formaterPrix(total);
+    compteur.textContent = nombreArticles;
+}
 
 // ---------------------------------------------------------------------------
 // US-14 et US-15 : afficherMessage(texte, type, details = [])
