@@ -27,8 +27,8 @@ import {
 // ---------------------------------------------------------------------------
 // L'état de l'application
 // ---------------------------------------------------------------------------
-let plats = [];              // la carte complète, telle que reçue du serveur
-// let stocks = new Map();      // id → quantité (US-08)
+let plats = []; // la carte complète, telle que reçue du serveur
+const stocks = new Map(); // id → quantité (US-08)
 // const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 
 // ---------------------------------------------------------------------------
@@ -41,6 +41,7 @@ async function chargerCarte() {
     plats = await obtenirJSON(`${API}/plats`);
     remplirCategories(listerCategories(plats));
     afficherPlats(plats);
+    chargerStocks();
   } catch (erreur) {
     const message =
       erreur?.message ?? "Impossible de charger la carte pour le moment.";
@@ -58,11 +59,11 @@ chargerCarte();
 // US-06 et US-07 : réafficher selon le filtre et le tri choisis
 // ---------------------------------------------------------------------------
 function rafraichirCarte() {
-    const categorie = selectCategorie.value;
-    const critere = selectTri.value;
-    const platsFiltres = filtrerParCategorie(plats, categorie);
-    const platsTries = trierPlats(platsFiltres, critere);
-    afficherPlats(platsTries);
+  const categorie = selectCategorie.value;
+  const critere = selectTri.value;
+  const platsFiltres = filtrerParCategorie(plats, categorie);
+  const platsTries = trierPlats(platsFiltres, critere);
+  afficherPlats(platsTries, stocks);
 }
 
 selectCategorie.addEventListener("change", rafraichirCarte);
@@ -71,10 +72,22 @@ selectTri.addEventListener("change", rafraichirCarte);
 // ---------------------------------------------------------------------------
 // US-08 : charger les stocks de tous les plats en même temps
 // ---------------------------------------------------------------------------
-// async function chargerStocks() {
-//   const resultats = await Promise.allSettled(plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)));
-//   …remplir stocks avec les résultats "fulfilled", puis rafraichirCarte()
-// }
+async function chargerStocks() {
+  const resultats = await Promise.allSettled(
+    plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`))
+  );
+
+  for (const [index, resultat] of resultats.entries()) {
+    if (resultat.status === "fulfilled") {
+      const { platId, quantite } = resultat.value;
+      stocks.set(platId, quantite);
+    } else {
+      stocks.set(plats[index].id, undefined);
+    }
+  }
+
+  rafraichirCarte();
+}
 
 // ---------------------------------------------------------------------------
 // US-09 et US-10 : la recherche

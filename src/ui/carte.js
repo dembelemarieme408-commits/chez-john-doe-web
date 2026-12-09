@@ -9,7 +9,7 @@ export const selectTri = document.querySelector("#tri");
 
 // ---------------------------------------------------------------------------
 // US-04 : afficherPlats(plats, stocks = new Map())
-     export function afficherPlats(plats, stocks = new Map()) {
+export function afficherPlats(plats, stocks = new Map()) {
   liste.innerHTML = "";
 
   if (!plats || plats.length === 0) {
@@ -40,14 +40,25 @@ export const selectTri = document.querySelector("#tri");
 
     const spanStock = document.createElement("span");
     spanStock.className = "plat__stock";
-    if (stocks.has(id)) {
-      spanStock.textContent = `${stocks.get(id)} disponibles`;
+
+    const quantite = stocks.get(id);
+
+    if (quantite === 0) {
+      spanStock.textContent = "Épuisé";
+      li.classList.add("plat--epuise");
+    } else if (!stocks.has(id)) {
+      spanStock.textContent = "";
+    } else if (quantite === undefined) {
+      spanStock.textContent = "Stock inconnu";
+    } else {
+      spanStock.textContent = `${quantite} disponibles`;
     }
 
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.dataset.id = id;
     bouton.textContent = "Ajouter";
+    bouton.disabled = quantite === 0;
 
     li.append(h3, spanCategorie, spanPrix, spanStock, bouton);
     liste.append(li);
@@ -111,7 +122,8 @@ export function effacerEtat() {
 export function remplirCategories(categories) {
   if (!selectCategorie) return;
 
-  selectCategorie.innerHTML = '<option value="toutes">Toutes les catégories</option>';
+  selectCategorie.innerHTML =
+    '<option value="toutes">Toutes les catégories</option>';
 
   for (const categorie of categories) {
     const option = document.createElement("option");
