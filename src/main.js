@@ -8,7 +8,7 @@ import "./style.css";
 import { API, obtenirJSON } from "./api/client.js";
 // import { envoyerJSON, ErreurHttp } from "./api/client.js";
 import { listerCategories, filtrerParCategorie } from "./metier/carte.js";
-// import { trierPlats } from "./metier/carte.js";
+import { trierPlats } from "./metier/carte.js";
 // import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import {
@@ -18,6 +18,7 @@ import {
   effacerEtat,
   remplirCategories,
   selectCategorie,
+  selectTri,
   zoneEtat,
 } from "./ui/carte.js";
 // import * as uiCarte from "./ui/carte.js";
@@ -57,12 +58,15 @@ chargerCarte();
 // US-06 et US-07 : réafficher selon le filtre et le tri choisis
 // ---------------------------------------------------------------------------
 function rafraichirCarte() {
-  const categorie = selectCategorie.value;
-  const platsFiltres = filtrerParCategorie(plats, categorie);
-  afficherPlats(platsFiltres);
+    const categorie = selectCategorie.value;
+    const critere = selectTri.value;
+    const platsFiltres = filtrerParCategorie(plats, categorie);
+    const platsTries = trierPlats(platsFiltres, critere);
+    afficherPlats(platsTries);
 }
 
 selectCategorie.addEventListener("change", rafraichirCarte);
+selectTri.addEventListener("change", rafraichirCarte);
 
 // ---------------------------------------------------------------------------
 // US-08 : charger les stocks de tous les plats en même temps
