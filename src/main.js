@@ -8,8 +8,8 @@ import "./style.css";
 import { API, obtenirJSON } from "./api/client.js";
 // import { envoyerJSON, ErreurHttp } from "./api/client.js";
 import { listerCategories, filtrerParCategorie } from "./metier/carte.js";
-// import { trierPlats } from "./metier/carte.js";
-// import { creerPanier } from "./metier/panier.js";
+import { trierPlats } from "./metier/carte.js";
+import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import {
   afficherChargement,
@@ -18,17 +18,20 @@ import {
   effacerEtat,
   remplirCategories,
   selectCategorie,
+  selectTri,
+  champRecherche,
+  liste,
   zoneEtat,
 } from "./ui/carte.js";
 // import * as uiCarte from "./ui/carte.js";
-// import * as uiPanier from "./ui/panier.js";
+import * as uiPanier from "./ui/panier.js";
 
 // ---------------------------------------------------------------------------
 // L'état de l'application
 // ---------------------------------------------------------------------------
-let plats = [];              // la carte complète, telle que reçue du serveur
-// let stocks = new Map();      // id → quantité (US-08)
-// const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
+let plats = []; // la carte complète, telle que reçue du serveur
+const stocks = new Map(); // id → quantité (US-08)
+const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
@@ -40,6 +43,7 @@ async function chargerCarte() {
     plats = await obtenirJSON(`${API}/plats`);
     remplirCategories(listerCategories(plats));
     afficherPlats(plats);
+    chargerStocks();
   } catch (erreur) {
     const message =
       erreur?.message ?? "Impossible de charger la carte pour le moment.";
@@ -58,39 +62,116 @@ chargerCarte();
 // ---------------------------------------------------------------------------
 function rafraichirCarte() {
   const categorie = selectCategorie.value;
+  const critere = selectTri.value;
   const platsFiltres = filtrerParCategorie(plats, categorie);
-  afficherPlats(platsFiltres);
+  const platsTries = trierPlats(platsFiltres, critere);
+  afficherPlats(platsTries, stocks);
 }
 
 selectCategorie.addEventListener("change", rafraichirCarte);
+selectTri.addEventListener("change", rafraichirCarte);
 
 // ---------------------------------------------------------------------------
 // US-08 : charger les stocks de tous les plats en même temps
 // ---------------------------------------------------------------------------
-// async function chargerStocks() {
-//   const resultats = await Promise.allSettled(plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)));
-//   …remplir stocks avec les résultats "fulfilled", puis rafraichirCarte()
-// }
+async function chargerStocks() {
+  const resultats = await Promise.allSettled(
+    plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)),
+  );
+
+  for (const [index, resultat] of resultats.entries()) {
+    if (resultat.status === "fulfilled") {
+      const { platId, quantite } = resultat.value;
+      stocks.set(platId, quantite);
+    } else {
+      stocks.set(plats[index].id, undefined);
+    }
+  }
+
+  rafraichirCarte();
+}
 
 // ---------------------------------------------------------------------------
 // US-09 et US-10 : la recherche
 // ---------------------------------------------------------------------------
-// let controleur = null;
-// uiCarte.champRecherche.addEventListener("input", async () => { … });
+let controleur = null;
+champRecherche.addEventListener("input", async () => {
+  const texte = champRecherche.value.trim();
+  if (controleur) {
+    controleur.abort();
+  }
+
+  if (texte.length < 2) {
+    rafraichirCarte();
+    return;
+  }
+
+  controleur = new AbortController();
+
+  try {
+    const { resultats } = await obtenirJSON(
+      `${API}/recherche?q=${encodeURIComponent(texte)}`,
+      { signal: controleur.signal },
+    );
+
+    const ids = new Set(resultats.map((p) => p.id));
+    const platsTrouves = plats.filter((p) => ids.has(p.id));
+
+    afficherPlats(platsTrouves, stocks);
+  } catch (erreur) {
+    if (erreur.name !== "AbortError") {
+      afficherErreur(erreur.message);
+    }
+  }
+});
 
 // ---------------------------------------------------------------------------
 // US-11 : le bouton « Ajouter » de chaque plat
 //   Un seul écouteur sur la liste (délégation) : on retrouve le bouton cliqué avec
 //   evenement.target.closest("button[data-id]")
 // ---------------------------------------------------------------------------
-// uiCarte.liste.addEventListener("click", (evenement) => { … });
+liste.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-id]");
+
+  if (!bouton) return;
+
+  const id = bouton.dataset.id;
+  const plat = plats.find((p) => p.id === id);
+
+  if (plat) {
+    panier.ajouter(plat);
+    rafraichirPanier();
+  }
+});
 
 // ---------------------------------------------------------------------------
 // US-12 : les boutons + / − / ✕ du panier (délégation, avec data-action)
 // US-13 : sauvegarder après chaque changement
 // ---------------------------------------------------------------------------
-// function rafraichirPanier() { … }
-// uiPanier.listeLignes.addEventListener("click", (evenement) => { … });
+function rafraichirPanier() {
+  uiPanier.afficherPanier(
+    panier.lignes(),
+    panier.total(),
+    panier.nombreArticles(),
+  );
+}
+uiPanier.listeLignes.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-action]");
+
+  if (!bouton) return;
+
+  const { id, action } = bouton.dataset;
+
+  if (action === "plus") {
+    panier.changerQuantite(id, 1);
+  } else if (action === "moins") {
+    panier.changerQuantite(id, -1);
+  } else if (action === "supprimer") {
+    panier.retirer(id);
+  }
+
+  rafraichirPanier();
+});
 
 // ---------------------------------------------------------------------------
 // US-14 et US-15 : envoyer la commande
@@ -104,4 +185,4 @@ selectCategorie.addEventListener("change", rafraichirCarte);
 // Démarrage
 // ---------------------------------------------------------------------------
 // chargerCarte();
-// rafraichirPanier();
+rafraichirPanier();

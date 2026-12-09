@@ -21,11 +21,60 @@
 //   Immutabilité : ne modifiez pas un objet ligne existant ; remplacez-le par une copie :
 //     contenu.set(id, { ...ligne, quantite: ligne.quantite + 1 });
 //
-// export function creerPanier(lignesInitiales = []) {
-//   const contenu = new Map(…);
-//   return {
-//     ajouter(plat) { … },
-//     lignes() { … },
-//     …
-//   };
-// }
+export function creerPanier(lignesInitiales = []) {
+  const contenu = new Map(lignesInitiales.map((ligne) => [ligne.id, ligne]));
+
+  return {
+    ajouter(plat) {
+      const { id, nom, prix } = plat;
+      const ligne = contenu.get(id);
+
+      if (ligne) {
+        contenu.set(id, {
+          ...ligne,
+          quantite: ligne.quantite + 1,
+        });
+      } else {
+        contenu.set(id, { id, nom, prix, quantite: 1 });
+      }
+    },
+
+    lignes() {
+      return [...contenu.values()];
+    },
+    changerQuantite(id, ecart) {
+      const ligne = contenu.get(id);
+
+      if (!ligne) return;
+
+      const nouvelleQuantite = ligne.quantite + ecart;
+
+      if (nouvelleQuantite <= 0) {
+        contenu.delete(id);
+      } else {
+        contenu.set(id, {
+          ...ligne,
+          quantite: nouvelleQuantite,
+        });
+      }
+    },
+
+    retirer(id) {
+      contenu.delete(id);
+    },
+
+    total() {
+      return [...contenu.values()].reduce(
+        (somme, ligne) => somme + ligne.prix * ligne.quantite,
+        0,
+      );
+    },
+
+    nombreArticles() {
+      return [...contenu.values()].reduce(
+        (somme, ligne) => somme + ligne.quantite,
+        0,
+      );
+    },
+  };
+}
