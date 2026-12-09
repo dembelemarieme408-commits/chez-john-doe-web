@@ -174,38 +174,96 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
   rafraichirPanier();
 });
 
-// ---------------------------------------------------------------------------
-// US-14 et US-15 : envoyer la commande
-// ---------------------------------------------------------------------------
-// uiPanier.formulaire.addEventListener("submit", async (evenement) => {
-//   evenement.preventDefault();
-//   …
-// });
+
 
 // ---------------------------------------------------------------------------
-// Démarrage
+// US-14 et US-15 : envoyer la commande et afficher les erreurs
 // ---------------------------------------------------------------------------
-// chargerCarte();
+
+// Création d'une zone pour afficher les messages
+const zoneErreursCommande = document.createElement("div");
+zoneErreursCommande.setAttribute("role", "alert");
+zoneErreursCommande.setAttribute("aria-live", "polite");
+
+uiPanier.formulaire.insertAdjacentElement(
+  "afterend",
+  zoneErreursCommande,
+);
+
 uiPanier.formulaire.addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
 
-  const client = new FormData(uiPanier.formulaire).get("client")?.trim();
-  const lignes = panier
-    .lignes()
-    .map(({ id, quantite }) => ({ platId: id, quantite }));
+  // Récupérer le nom du client
+  const client = new FormData(uiPanier.formulaire)
+    .get("client")
+    ?.trim();
 
-  const bouton = uiPanier.formulaire.querySelector("button[type=submit]");
+  // Récupérer les lignes du panier
+  const lignes = panier.lignes().map(({ id, quantite }) => ({
+    platId: id,
+    quantite,
+  }));
+
+  // Récupérer le bouton Commander
+  const bouton = uiPanier.formulaire.querySelector(
+    'button[type="submit"]',
+  );
+
+  // Effacer les anciennes erreurs
+  zoneErreursCommande.replaceChildren();
+
+  // Désactiver le bouton pendant l'envoi
   bouton.disabled = true;
 
   try {
-    const commande = await envoyerJSON(`${API}/commandes`, { client, lignes });
-    console.log(`Commande n° ${commande.id} enregistrée`); // à remplacer par un vrai message à l'écran
+    // Envoyer la commande au serveur
+    const commande = await envoyerJSON(`${API}/commandes`, {
+      client,
+      lignes,
+    });
+
+    // Afficher le succès
+    const message = document.createElement("p");
+    message.textContent = `Commande n° ${commande.id} enregistrée`;
+
+    zoneErreursCommande.append(message);
+
+    // Vider le panier
     panier.vider();
-    rafraichirPanier(); // met à jour l'affichage ET le localStorage
+    rafraichirPanier();
+
   } catch (erreur) {
-    console.error(erreur); // l'affichage propre se fait en US-15
+
+    // CAS 1 : le serveur répond avec une erreur 400
+    if (erreur.statut === 400) {
+
+      const listeErreurs = document.createElement("ul");
+
+      erreur.details.forEach((detail) => {
+        const element = document.createElement("li");
+        element.textContent = detail;
+        listeErreurs.append(element);
+      });
+
+      zoneErreursCommande.append(listeErreurs);
+
+    } else {
+
+      // CAS 2 : erreur réseau ou autre erreur HTTP
+      const message = document.createElement("p");
+
+      message.textContent =
+        "Le restaurant ne répond pas, réessayez plus tard.";
+
+      zoneErreursCommande.append(message);
+    }
+
   } finally {
+
+    // Toujours réactiver le bouton
     bouton.disabled = false;
   }
 });
+
+// Afficher le panier au démarrage
 rafraichirPanier();
