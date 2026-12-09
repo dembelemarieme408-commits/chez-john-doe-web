@@ -1,6 +1,23 @@
 // La sauvegarde du panier dans le navigateur (localStorage).
 
-const CLE = "chez-john-doe:panier";
+const CLE = "chez-john-doe-panier";
+
+export function sauvegarderPanier(lignes) {
+  localStorage.setItem(CLE, JSON.stringify(lignes));
+}
+
+export function chargerPanier() {
+  try {
+    const brut = localStorage.getItem(CLE);
+    if (brut === null) return [];
+    const donnees = JSON.parse(brut);
+    return Array.isArray(donnees) ? donnees : [];
+  } catch {
+    return [];
+  }
+}
+
+
 
 // ---------------------------------------------------------------------------
 // US-13 : sauvegarderPanier(lignes)
